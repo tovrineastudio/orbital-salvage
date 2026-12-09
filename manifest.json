@@ -1,0 +1,20 @@
+{
+  "name": "ORBITAL SALVAGE",
+  "short_name": "ORBITAL SALVAGE",
+  "description": "4章構成の2D探索アドベンチャー『ORBITAL SALVAGE』。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "landscape",
+  "background_color": "#050b14",
+  "theme_color": "#080d12",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

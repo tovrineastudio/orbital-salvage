@@ -5,7 +5,8 @@
   const chapters = Object.keys(window.chapterDisplay.entries).map(id => [id, window.chapterDisplay.name(id)]);
   const style = document.createElement('style');
   style.textContent = `
-    #gameMenuOpen{position:fixed;z-index:20010;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));padding:10px 17px;background:rgba(11,29,42,.9);color:#e7f5ff;border:1px solid #658da5;border-radius:8px;font:600 13px/1.4 system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 16px #0008}
+    #gameMenuOpen{position:fixed;z-index:20010;top:max(12px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + var(--fs-menu-offset,0px));padding:10px 17px;background:rgba(11,29,42,.9);color:#e7f5ff;border:1px solid #658da5;border-radius:8px;font:600 13px/1.4 system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 16px #0008}
+    body.title-screen-active #gameMenuOpen{display:none!important}
     .flow-head,.top{padding-inline-end:clamp(94px,11vw,124px)!important}
     #gameMenuShade{position:fixed;inset:0;z-index:20011;background:rgba(3,10,19,.86);display:grid;place-items:center;padding:18px;color:#e8f5ff;font:15px/1.65 system-ui,sans-serif}
     #gameMenuShade[hidden]{display:none}
@@ -44,10 +45,47 @@
   const button = (label,action,disabled=false,klass='') => `<button type="button" data-action="${action}" ${disabled?'disabled':''} class="${klass}">${escape(label)}</button>`;
   const data = () => game().menuSaveData();
   function show(html){body.innerHTML=html;shade.hidden=false;shade.querySelector('.gm-close').onclick=close;body.querySelector('button:not(:disabled)')?.focus();}
+  let fsState = { isFullscreen: false, supported: true, standalone: false };
+  function syncFsOffset(offset) {
+    document.documentElement.style.setProperty('--fs-menu-offset', Math.max(0, Number(offset) || 0) + 'px');
+  }
+  function requestToggleFullscreen() {
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'orbital-toggle-fullscreen' }, location.origin);
+      return;
+    }
+    const doc = document;
+    const active = doc.fullscreenElement || doc.webkitFullscreenElement;
+    if (active) {
+      (doc.exitFullscreen || doc.webkitExitFullscreen)?.call(doc)?.catch?.(() => {});
+    } else {
+      const el = doc.documentElement;
+      (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(() => {});
+    }
+  }
+  window.addEventListener('message', e => {
+    if (e.source !== window.parent || e.origin !== location.origin) return;
+    if (e.data?.type === 'orbital-fs-state') {
+      fsState = {
+        isFullscreen: !!e.data.isFullscreen,
+        supported: e.data.supported !== false,
+        standalone: !!e.data.standalone,
+      };
+      syncFsOffset(e.data.menuOffset);
+      if (!shade.hidden && body.querySelector('button[data-action="toggleFullscreen"]')) {
+        const fsMenuBtn = body.querySelector('button[data-action="toggleFullscreen"]');
+        if (fsMenuBtn) fsMenuBtn.textContent = fsState.isFullscreen ? '全画面を解除（EXIT FULLSCREEN）' : '全画面表示（FULLSCREEN）';
+      }
+    }
+  });
+  if (window.parent !== window) {
+    try { window.parent.postMessage({ type: 'orbital-request-fs-sync' }, location.origin); } catch (_) {}
+  }
   function main(){
     const d=data();
+    const fsLabel=fsState.isFullscreen?'全画面を解除（EXIT FULLSCREEN）':'全画面表示（FULLSCREEN）';
     show(`<h2>ORBITAL SALVAGE</h2>${d.replay?'<p class="gm-note">章の再プレイ中です。本編の記録は保護されています。</p>':''}<div class="gm-actions">
-      ${button('ゲームに戻る','close')}${button('続きから','continue',!d.hasSave || d.replay)}${button('最初から','new')}
+      ${button('ゲームに戻る','close')}${!fsState.standalone?button(fsLabel,'toggleFullscreen'):''}${button('続きから','continue',!d.hasSave || d.replay)}${button('最初から','new')}
       ${button('章を選ぶ','chapters',!d.hasSave || d.replay)}${button('セーブデータの確認','save')}${button('設定','settings')}
       ${d.replay?button('再プレイを終了して本編へ','exitReplay',false,'gm-primary'):''}
     </div>`);
@@ -93,7 +131,7 @@
     if(!name)return;
     if(name.startsWith('replay:'))return confirmReplay(name.split(':')[1]);
     if(name.startsWith('doReplay:')){if(!game().beginReplay(name.split(':')[1]))toast('再プレイを開始できませんでした。');return;}
-    switch(name){case 'main':main();break;case 'close':close();break;case 'continue':location.reload();break;case 'new':confirmNew();break;
+    switch(name){case 'main':main();break;case 'close':close();break;case 'toggleFullscreen':requestToggleFullscreen();break;case 'continue':location.reload();break;case 'new':confirmNew();break;
       case 'doNew':if(!game().beginFromStart())toast('初期化できませんでした。保存領域をご確認ください。');break;
       case 'chapters':chaptersView();break;case 'save':saveInfo();break;case 'settings':settingsView();break;
       case 'exitReplay':confirmReplayExit();break;case 'doExitReplay':game().exitReplay();break;

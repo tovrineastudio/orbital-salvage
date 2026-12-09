@@ -327,9 +327,141 @@
   </style>
   <link rel="stylesheet" href="./exploration-enhancements.css?v=94">
 <link rel="stylesheet" href="desktop-exploration.css?v=108">
-<link rel="stylesheet" href="reading-inset.css?v=4">
-<style>html[data-whole-canvas-phone]{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
-<script src="whole-canvas-touch.js?v=1"></script>
+<link rel="stylesheet" href="reading-inset.css?v=6">
+<style>
+  html[data-whole-canvas-phone]{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  .orbital-title-screen[hidden]{display:none!important}
+  .orbital-title-screen{
+    position:fixed;
+    inset:0;
+    z-index:18000;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:88px 56px 56px;
+    background:#050b14;
+    overflow:hidden;
+    isolation:isolate;
+  }
+  .orbital-title-bg{
+    position:absolute;
+    inset:0;
+    z-index:-2;
+    background:url('./opening-transport.webp') center center/cover no-repeat;
+    filter:brightness(.68) saturate(.92);
+    transform:scale(1.02);
+  }
+  .orbital-title-vignette{
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    background:
+      radial-gradient(ellipse 68% 58% at 50% 44%, rgba(8,21,31,.28) 0%, rgba(5,12,20,.82) 72%, rgba(3,8,14,.95) 100%),
+      linear-gradient(180deg, rgba(4,10,16,.72) 0%, rgba(4,10,16,.24) 36%, rgba(4,10,16,.84) 100%);
+  }
+  .orbital-title-card{
+    width:min(760px, 100%);
+    text-align:center;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:16px;
+  }
+  .orbital-title-kicker{
+    font:700 14px/1.3 ui-monospace,Consolas,monospace;
+    letter-spacing:.3em;
+    color:#9ad1dc;
+    text-shadow:0 2px 10px rgba(0,0,0,.9);
+  }
+  .orbital-title-logo{
+    margin:0;
+    font-family:Georgia,'Times New Roman',serif;
+    font-size:60px;
+    font-weight:700;
+    letter-spacing:.2em;
+    line-height:1.15;
+    color:#f4e6cf;
+    text-shadow:0 5px 28px rgba(0,0,0,.9), 0 0 24px rgba(226,178,112,.25);
+  }
+  .orbital-title-sub{
+    margin:-4px 0 4px;
+    font-size:20px;
+    font-weight:600;
+    letter-spacing:.28em;
+    color:#d8e7ec;
+    text-shadow:0 2px 10px rgba(0,0,0,.9);
+  }
+  .orbital-title-rule{
+    width:200px;
+    height:2px;
+    background:linear-gradient(90deg, transparent, #e5b776 30%, #90cfd9 70%, transparent);
+    margin:2px 0 10px;
+  }
+  .orbital-title-actions{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+    width:100%;
+  }
+  .orbital-title-btn{
+    min-width:300px;
+    min-height:54px;
+    padding:12px 28px;
+    border-radius:6px;
+    font:700 19px/1.3 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+    letter-spacing:.12em;
+    cursor:pointer;
+    transition:background-color .16s ease, border-color .16s ease, transform .12s ease, box-shadow .16s ease;
+  }
+  .orbital-title-btn.primary{
+    background:linear-gradient(135deg, #d8a263, #a66d37);
+    border:2px solid #f7d29d;
+    color:#0d171c;
+    box-shadow:0 10px 28px rgba(0,0,0,.7), 0 0 20px rgba(224,168,100,.28);
+  }
+  .orbital-title-btn.primary:hover,.orbital-title-btn.primary:focus-visible{
+    background:linear-gradient(135deg, #ecc086, #be8144);
+    border-color:#fff0d1;
+    transform:translateY(-2px);
+    outline:3px solid #ffe5b3;
+    outline-offset:3px;
+  }
+  .orbital-title-btn.secondary{
+    min-height:46px;
+    font-size:16px;
+    background:rgba(13,31,42,.88);
+    border:1.5px solid #80b3c0;
+    color:#e6f2f5;
+    box-shadow:0 6px 20px rgba(0,0,0,.55);
+  }
+  .orbital-title-btn.secondary:hover,.orbital-title-btn.secondary:focus-visible{
+    background:rgba(28,59,75,.95);
+    border-color:#bce3ec;
+    color:#ffffff;
+    outline:3px solid #a2e0ea;
+    outline-offset:3px;
+  }
+  .orbital-title-meta{
+    font-size:14px;
+    letter-spacing:.06em;
+    color:#b5d1da;
+    text-shadow:0 2px 8px rgba(0,0,0,.85);
+  }
+  .orbital-title-fs-tip{
+    margin-top:10px;
+    padding:8px 18px;
+    border:1px solid rgba(144,202,212,.45);
+    border-radius:4px;
+    background:rgba(8,22,31,.76);
+    color:#d2e7ec;
+    font-size:14px;
+    letter-spacing:.05em;
+  }
+  .orbital-title-fs-tip[hidden]{display:none!important}
+</style>
+<script src="whole-canvas-touch.js?v=2"></script>
 </head>
 <body>
 <main class="app" id="gameApp" hidden>
@@ -341,13 +473,26 @@
     <aside class="side"><section class="panel"><h2>RECOVERY ORDER / 回収依頼</h2><p>廃棄された都市衛星の居住区から、生活用品を回収する。</p><div class="progress"><i id="progressBar" style="width:0%"></i></div><p id="goalText">回収 0 / 3</p><div style="margin-top:13px"><button class="btn primary" id="returnBtn" disabled>帰還する</button></div></section><section class="panel"><h2>CARGO / 回収袋</h2><div class="inventory" id="inventory"><div class="slot">＋</div><div class="slot">＋</div><div class="slot">＋</div></div></section><section class="panel"><h2>SCAN LOG / 調査状況</h2><div class="notebook" id="scanLog">気になる物をクリックして調べよう。</div></section></aside>
   </div>
 </main>
+<div id="titleScreen" class="orbital-title-screen" aria-label="タイトル画面" hidden>
+  <div class="orbital-title-bg" aria-hidden="true"></div>
+  <div class="orbital-title-vignette" aria-hidden="true"></div>
+  <div class="orbital-title-card">
+    <div class="orbital-title-kicker">ORBITAL EXPLORATION ADVENTURE</div>
+    <h1 class="orbital-title-logo">ORBITAL SALVAGE</h1>
+    <div class="orbital-title-sub">オービタルサルベージ</div>
+    <div class="orbital-title-rule" aria-hidden="true"></div>
+    <div class="orbital-title-actions" id="titleActions"></div>
+    <div class="orbital-title-meta" id="titleSaveMeta" hidden></div>
+    <div class="orbital-title-fs-tip" id="titleFsTip">右上の「FULLSCREEN」ボタンで全画面表示に切り替えられます</div>
+  </div>
+</div>
 <div id="storyRoot" class="story-root" hidden></div>
 <div class="modal" id="modal" hidden><div class="modalbox" id="modalBody"></div></div>
 <script src="./chapter-display.js"></script>
 <script src="./flow.js?v=115"></script>
 <script src="./game-sfx.js"></script>
 <script src="./chapter4-bgm.js"></script>
-<script src="./game-menu.js?v=94"></script>
+<script src="./game-menu.js?v=95"></script>
 <script src="./exploration-enhancements.js"></script>
 <script src="./clue-link-puzzle.js"></script>
 <script>
@@ -443,7 +588,52 @@
   };
   document.getElementById('chapterFourSubtitle').textContent = window.chapterDisplay.name('chapter4');
   window.startChapterFour=()=>{show(`<div class="eyebrow">${window.chapterDisplay.english('chapter4')} / ${window.chapterDisplay.japanese('chapter4')}</div><h1>忘れられた居住区</h1><p>廃棄された都市衛星。かつての暮らしの痕跡から、再利用できる生活用品を回収する。</p><div class="secret"><strong>今回の作業</strong><p>食器・照明モジュールを探す。収納庫にも何か残っているようだ。</p></div><p>画像の中をクリックして物品を調査してください。</p><div class="modalactions"><button class="btn primary" data-close>探索を開始する</button></div>`);modalBody.querySelector('[data-close]').onclick=close;};
-  window.storyGame.start();
+  (() => {
+    const titleEl = document.getElementById('titleScreen');
+    const actionsEl = document.getElementById('titleActions');
+    const metaEl = document.getElementById('titleSaveMeta');
+    const tipEl = document.getElementById('titleFsTip');
+    const saveInfo = window.storyGame.menuSaveData();
+    const notifyScreen = isTitle => {
+      document.body.classList.toggle('title-screen-active', isTitle);
+      if (window.parent !== window) {
+        try { window.parent.postMessage({ type: 'orbital-screen-state', isTitle }, location.origin); } catch (_) {}
+      }
+    };
+    window.addEventListener('message', e => {
+      if (e.source !== window.parent || e.origin !== location.origin) return;
+      if (e.data?.type === 'orbital-fs-state' && tipEl) {
+        tipEl.hidden = !!(e.data.isFullscreen || e.data.standalone);
+      }
+    });
+    if (saveInfo.replay || !titleEl) {
+      notifyScreen(false);
+      window.storyGame.start();
+      return;
+    }
+    notifyScreen(true);
+    titleEl.hidden = false;
+    const enterGame = () => {
+      titleEl.hidden = true;
+      notifyScreen(false);
+      window.storyGame.start();
+    };
+    if (saveInfo.hasSave) {
+      actionsEl.innerHTML =
+        '<button type="button" class="orbital-title-btn primary" id="titleContinueBtn">続きから</button>' +
+        '<button type="button" class="orbital-title-btn secondary" id="titleNewBtn">最初から</button>';
+      if (metaEl && saveInfo.chapterName) {
+        metaEl.textContent = `セーブ地点：${saveInfo.chapterName}`;
+        metaEl.hidden = false;
+      }
+      document.getElementById('titleContinueBtn').onclick = enterGame;
+      document.getElementById('titleNewBtn').onclick = () => window.gameMenu?.openStartConfirm?.();
+    } else {
+      actionsEl.innerHTML =
+        '<button type="button" class="orbital-title-btn primary" id="titleStartBtn">ゲームを始める</button>';
+      document.getElementById('titleStartBtn').onclick = enterGame;
+    }
+  })();
 </script>
 <script src="desktop-exploration-fit.js?v=108"></script>
 </body>

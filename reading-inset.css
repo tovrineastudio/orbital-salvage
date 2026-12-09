@@ -4,12 +4,13 @@
 .story-cinema .story-caption{padding-inline:var(--reading-safe-inset)}
 html body #gameMenuOpen{
  box-sizing:border-box!important;
- right:max(var(--exploration-menu-right,12px),12px)!important;
+ right:calc(max(var(--exploration-menu-right,12px),12px) + var(--fs-menu-offset,0px))!important;
  top:var(--exploration-menu-top,12px)!important;
  font:600 12px/1.4 system-ui,sans-serif!important;
  width:auto!important;min-width:0!important;height:30px!important;min-height:30px!important;
  padding:4px 10px!important;border-radius:3px!important;
 }
+body.title-screen-active #gameMenuOpen{display:none!important}
 /* Keep the original full-width surface; inset its contents as one group. */
 .app .layout>.dialogue,.app .screenframe>.dialogue,.flow-wrap .flow-body>.flow-dialogue{
  box-sizing:border-box;width:100%;max-width:100%;margin-inline:0;
@@ -43,3 +44,32 @@ body .event-modal .event-caption{padding-inline:var(--reading-safe-inset)}
  .portrait.nana,.flow-face.nana{--portrait-art-width:250%}
  .app .layout>.dialogue,.app .screenframe>.dialogue,.flow-wrap .flow-body>.flow-dialogue{column-gap:44px}
 }
+/* Ensure readable typography at the 1280x720 unified canvas base resolution. */
+html[data-unified-canvas] .story-cinema .story-caption{font-size:18px;line-height:1.68}
+html[data-unified-canvas] .story-cinema .story-caption .speaker{font-size:14px}
+html[data-unified-canvas] .story-cinema .story-caption .advance,
+html[data-unified-canvas] .story-cinema .story-caption .story-skip{font-size:15px;min-height:38px;padding:7px 14px}
+html[data-unified-canvas] .modal p,
+html[data-unified-canvas] .flow-detail-inner p,
+html[data-unified-canvas] .flow-detail-inner.with-scene p{font-size:15px;line-height:1.75}
+html[data-unified-canvas] .modal h3,
+html[data-unified-canvas] .flow-detail-inner h2,
+html[data-unified-canvas] .flow-detail-inner.with-scene h2{font-size:20px}
+html[data-unified-canvas] .modalactions .btn,
+html[data-unified-canvas] .choices .btn,
+html[data-unified-canvas] .flow-detail-actions .flow-action,
+html[data-unified-canvas] .flow-detail-actions .flow-subaction{font-size:14px;min-height:38px;padding:8px 14px}
+html[data-unified-canvas] #gameMenuShade{font-size:15px}
+html[data-unified-canvas] .gm-panel h2{font-size:22px}
+html[data-unified-canvas] .gm-panel button,
+html[data-unified-canvas] .gm-panel select{min-height:42px;padding:8px 14px}
+html[data-unified-canvas] .gm-panel .gm-meta{font-size:13px}
+html[data-unified-canvas] .app .layout>.dialogue p,
+html[data-unified-canvas] .flow-wrap .flow-body>.flow-dialogue p{font-size:16px}
+html[data-unified-canvas] .app .panel p,
+html[data-unified-canvas] .flow-wrap .flow-pane p{font-size:14px}
+html[data-unified-canvas] .app .panel .btn,
+html[data-unified-canvas] .flow-wrap .flow-action,
+html[data-unified-canvas] .flow-wrap .flow-subaction,
+html[data-unified-canvas] .exploration-command-row .btn,
+html[data-unified-canvas] .exploration-command-row button{font-size:13px}
