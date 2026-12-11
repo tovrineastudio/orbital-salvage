@@ -9,6 +9,12 @@ app.disable('x-powered-by');
 app.use(express.static(rootDir, {
   index: 'index.html',
   extensions: ['html'],
+  setHeaders(res, filePath) {
+    const base = path.basename(filePath);
+    if (base === 'sw.js' || base === 'manifest.json') {
+      res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+    }
+  },
 }));
 
 app.get('*', (_req, res) => {

@@ -77,6 +77,8 @@
     if(document.hidden)for(const audio of tracks.values())audio.pause();
     sync();
   });
+  window.addEventListener('pagehide',()=>{for(const audio of tracks.values())audio.pause();});
+  window.addEventListener('pageshow',()=>{if(current&&!document.hidden)sync();});
   window.gameBgm={setScene,sync,duck};
   window.chapterFourBgm={setActive:on=>setScene(on?'chapter4':null),sync,duck};
 })();

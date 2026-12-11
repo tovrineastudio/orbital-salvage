@@ -450,7 +450,7 @@
     text-shadow:0 2px 8px rgba(0,0,0,.85);
   }
   .orbital-title-fs-tip{
-    margin-top:10px;
+    margin-top:8px;
     padding:8px 18px;
     border:1px solid rgba(144,202,212,.45);
     border-radius:4px;
@@ -460,8 +460,38 @@
     letter-spacing:.05em;
   }
   .orbital-title-fs-tip[hidden]{display:none!important}
+  .orbital-title-btn.install{
+    min-height:44px;
+    font-size:15px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    background:rgba(12,33,46,.9);
+    border:1.5px solid #90ced8;
+    color:#e6f6f9;
+    box-shadow:0 6px 20px rgba(0,0,0,.55);
+  }
+  .orbital-title-btn.install:hover,.orbital-title-btn.install:focus-visible{
+    background:rgba(26,61,78,.96);
+    border-color:#c9eef5;
+    color:#ffffff;
+    outline:3px solid #a2e0ea;
+    outline-offset:3px;
+  }
+  .orbital-title-btn.install[hidden]{display:none!important}
+  .orbital-title-btn.install svg{
+    width:18px;
+    height:18px;
+    flex:0 0 auto;
+    stroke:currentColor;
+    stroke-width:2.2;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    fill:none;
+  }
 </style>
-<script src="whole-canvas-touch.js?v=2"></script>
+<script src="./whole-canvas-touch.js?v=2"></script>
 </head>
 <body>
 <main class="app" id="gameApp" hidden>
@@ -482,6 +512,10 @@
     <div class="orbital-title-sub">オービタルサルベージ</div>
     <div class="orbital-title-rule" aria-hidden="true"></div>
     <div class="orbital-title-actions" id="titleActions"></div>
+    <button type="button" class="orbital-title-btn install" id="titleInstallBtn" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <span>アプリとしてインストール</span>
+    </button>
     <div class="orbital-title-meta" id="titleSaveMeta" hidden></div>
     <div class="orbital-title-fs-tip" id="titleFsTip">右上の「FULLSCREEN」ボタンで全画面表示に切り替えられます</div>
   </div>
@@ -593,29 +627,79 @@
     const actionsEl = document.getElementById('titleActions');
     const metaEl = document.getElementById('titleSaveMeta');
     const tipEl = document.getElementById('titleFsTip');
+    const installBtn = document.getElementById('titleInstallBtn');
+    const storyRootEl = document.getElementById('storyRoot');
     const saveInfo = window.storyGame.menuSaveData();
-    const notifyScreen = isTitle => {
+    let inTitle = false;
+    let inEnding = false;
+
+    const notifyScreen = (isTitle, isSafeForUpdate = isTitle) => {
+      inTitle = isTitle;
       document.body.classList.toggle('title-screen-active', isTitle);
       if (window.parent !== window) {
-        try { window.parent.postMessage({ type: 'orbital-screen-state', isTitle }, location.origin); } catch (_) {}
+        try {
+          window.parent.postMessage(
+            { type: 'orbital-screen-state', isTitle, isSafeForUpdate },
+            location.origin
+          );
+        } catch (_) {}
       }
     };
+
+    const detectLocalPwa = () => !!(
+      navigator.standalone === true ||
+      window.matchMedia?.('(display-mode: standalone)')?.matches ||
+      window.matchMedia?.('(display-mode: fullscreen)')?.matches
+    );
+
+    if (installBtn) {
+      installBtn.hidden = detectLocalPwa();
+      installBtn.onclick = () => {
+        if (window.parent !== window) {
+          try { window.parent.postMessage({ type: 'orbital-install-app' }, location.origin); } catch (_) {}
+        }
+      };
+    }
+
     window.addEventListener('message', e => {
       if (e.source !== window.parent || e.origin !== location.origin) return;
       if (e.data?.type === 'orbital-fs-state' && tipEl) {
-        tipEl.hidden = !!(e.data.isFullscreen || e.data.standalone);
+        tipEl.hidden = !!(e.data.isFullscreen || e.data.hideFullscreenUi);
+      }
+      if (e.data?.type === 'orbital-pwa-state' && installBtn) {
+        installBtn.hidden = !!e.data.isPwa;
       }
     });
+
+    if (window.parent !== window) {
+      try {
+        window.parent.postMessage({ type: 'orbital-request-fs-sync' }, location.origin);
+        window.parent.postMessage({ type: 'orbital-request-pwa-sync' }, location.origin);
+      } catch (_) {}
+    }
+
+    // Detect Ending / Replay-End screen cleanly without altering flow.js
+    if (storyRootEl && typeof MutationObserver !== 'undefined') {
+      const observer = new MutationObserver(() => {
+        const nowEnd = !storyRootEl.hidden && !!storyRootEl.querySelector('.flow-end');
+        if (nowEnd !== inEnding && !inTitle) {
+          inEnding = nowEnd;
+          notifyScreen(false, inEnding);
+        }
+      });
+      observer.observe(storyRootEl, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+    }
+
     if (saveInfo.replay || !titleEl) {
-      notifyScreen(false);
+      notifyScreen(false, false);
       window.storyGame.start();
       return;
     }
-    notifyScreen(true);
+    notifyScreen(true, true);
     titleEl.hidden = false;
     const enterGame = () => {
       titleEl.hidden = true;
-      notifyScreen(false);
+      notifyScreen(false, false);
       window.storyGame.start();
     };
     if (saveInfo.hasSave) {
@@ -635,6 +719,6 @@
     }
   })();
 </script>
-<script src="desktop-exploration-fit.js?v=108"></script>
+<script src="./desktop-exploration-fit.js?v=108"></script>
 </body>
 </html>

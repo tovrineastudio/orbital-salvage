@@ -104,8 +104,25 @@
     syncAmbience();
   }
   // Reclaim audio permission only after a gesture, never block story progress.
-  document.addEventListener('pointerdown',()=>{if(activeChapter&&activeMode==='explore'&&!ambience)setScene(activeChapter,'explore');},{passive:true});
-  document.addEventListener('visibilitychange',syncAmbience);
+  document.addEventListener('pointerdown',()=>{
+    if(ctx&&ctx.state==='suspended')ctx.resume?.().catch?.(()=>{});
+    if(activeChapter&&activeMode==='explore'&&!ambience)setScene(activeChapter,'explore');
+  },{passive:true});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){
+      try{ctx?.suspend?.().catch?.(()=>{});}catch(_){}
+    }else{
+      try{ctx?.resume?.().catch?.(()=>{});}catch(_){}
+    }
+    syncAmbience();
+  });
+  window.addEventListener('pagehide',()=>{try{ctx?.suspend?.().catch?.(()=>{});}catch(_){}});
+  window.addEventListener('pageshow',()=>{
+    if(!document.hidden){
+      try{ctx?.resume?.().catch?.(()=>{});}catch(_){}
+      syncAmbience();
+    }
+  });
   document.addEventListener('click',e=>{
     if(e.defaultPrevented)return;
     const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;

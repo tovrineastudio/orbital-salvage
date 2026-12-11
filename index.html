@@ -7,13 +7,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ORBITAL SALVAGE">
+<meta name="apple-mobile-web-app-title" content="ORBITAL SLVG">
 <meta name="description" content="4章構成の2D探索アドベンチャー『ORBITAL SALVAGE』。">
 <meta property="og:title" content="ORBITAL SALVAGE">
 <meta property="og:description" content="4章構成の2D探索アドベンチャー『ORBITAL SALVAGE』。">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="./pwa-192x192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <title>ORBITAL SALVAGE</title>
 <style>
   *,*::before,*::after{box-sizing:border-box}
@@ -22,6 +23,7 @@
     width:100%;
     height:100%;
     overflow:hidden;
+    overscroll-behavior:none;
     background:
       radial-gradient(ellipse 75% 65% at 22% 18%, #152935 0%, transparent 65%),
       radial-gradient(ellipse 70% 65% at 82% 82%, #0e2027 0%, transparent 65%),
@@ -309,6 +311,162 @@
     height:1px;
     clip-path:inset(50%);
   }
+
+  /* Safe-state PWA update banner (Title / Ending screen only) */
+  #pwa-update-banner[hidden]{display:none!important}
+  #pwa-update-banner{
+    position:fixed;
+    z-index:45;
+    left:50%;
+    bottom:max(14px, env(safe-area-inset-bottom, 0px));
+    transform:translateX(-50%);
+    width:min(560px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    padding:12px 16px;
+    background:linear-gradient(145deg, rgba(14,35,48,.97), rgba(7,18,28,.97));
+    border:1.5px solid #e6b877;
+    border-left:4px solid #88e5e5;
+    border-radius:6px;
+    color:#eef6f7;
+    font-size:13px;
+    line-height:1.5;
+    box-shadow:0 14px 40px rgba(0,0,0,.82);
+  }
+  .pwa-update-copy{
+    flex:1 1 240px;
+    min-width:0;
+  }
+  .pwa-update-copy strong{
+    display:block;
+    font-size:14px;
+    color:#f7dca8;
+    margin-bottom:2px;
+  }
+  .pwa-update-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-shrink:0;
+  }
+  #pwa-update-apply,#pwa-update-later{
+    min-height:38px;
+    padding:7px 14px;
+    border-radius:5px;
+    font:700 13px/1.2 inherit;
+    cursor:pointer;
+    touch-action:manipulation;
+  }
+  #pwa-update-apply{
+    border:1.5px solid #f7d29d;
+    background:linear-gradient(135deg, #d8a263, #a66d37);
+    color:#0c161b;
+  }
+  #pwa-update-apply:hover,#pwa-update-apply:focus-visible{
+    background:linear-gradient(135deg, #ecc086, #be8144);
+    outline:2px solid #ffe5b3;
+    outline-offset:2px;
+  }
+  #pwa-update-later{
+    border:1px solid #6b95a3;
+    background:#153140;
+    color:#e4f2f5;
+  }
+  #pwa-update-later:hover,#pwa-update-later:focus-visible{
+    background:#21485c;
+    outline:2px solid #9be2eb;
+    outline-offset:2px;
+  }
+
+  /* PWA install guidance modal (iOS Safari & fallback browsers) */
+  #pwa-install-modal[hidden]{display:none!important}
+  #pwa-install-modal{
+    position:fixed;
+    z-index:50;
+    inset:0;
+    display:grid;
+    place-items:center;
+    padding:
+      max(18px, env(safe-area-inset-top, 0px))
+      max(18px, env(safe-area-inset-right, 0px))
+      max(18px, env(safe-area-inset-bottom, 0px))
+      max(18px, env(safe-area-inset-left, 0px));
+    background:rgba(3,9,15,.82);
+    backdrop-filter:blur(6px);
+  }
+  .pwa-install-card{
+    width:min(460px, 100%);
+    max-height:calc(100dvh - 36px);
+    overflow:auto;
+    padding:22px 22px 18px;
+    border:1.5px solid #7fb0bc;
+    border-top:3px solid #e6b877;
+    border-radius:8px;
+    background:linear-gradient(155deg, #122836, #08151f);
+    color:#eaf3f5;
+    box-shadow:0 22px 64px rgba(0,0,0,.85);
+  }
+  .pwa-install-eyebrow{
+    display:block;
+    font:700 11px/1.3 ui-monospace,Consolas,monospace;
+    letter-spacing:.16em;
+    color:#8fc7d2;
+    margin-bottom:6px;
+  }
+  .pwa-install-card h2{
+    margin:0 0 12px;
+    font-size:18px;
+    line-height:1.4;
+    color:#f6e3c2;
+  }
+  .pwa-install-card p{
+    margin:0 0 12px;
+    font-size:14px;
+    line-height:1.7;
+    color:#d4e4e9;
+  }
+  .pwa-install-steps{
+    margin:0 0 14px;
+    padding-left:20px;
+    font-size:14px;
+    line-height:1.75;
+    color:#eef6f8;
+  }
+  .pwa-install-steps li{
+    margin-bottom:6px;
+  }
+  .pwa-install-note{
+    font-size:12px!important;
+    color:#9fc0ca!important;
+    padding:10px 12px;
+    border-radius:5px;
+    background:rgba(6,17,26,.72);
+    border:1px solid rgba(130,178,190,.35);
+  }
+  .pwa-install-footer{
+    display:flex;
+    justify-content:flex-end;
+    margin-top:12px;
+  }
+  #pwa-install-close{
+    min-height:42px;
+    padding:9px 22px;
+    border:1.5px solid #96cbd4;
+    border-radius:5px;
+    background:#173948;
+    color:#f2fbfc;
+    font:700 14px/1.2 inherit;
+    cursor:pointer;
+    touch-action:manipulation;
+  }
+  #pwa-install-close:hover,#pwa-install-close:focus-visible{
+    background:#245266;
+    outline:2px solid #ffe0a8;
+    outline-offset:2px;
+  }
 </style>
 </head>
 <body>
@@ -342,10 +500,32 @@
         <path d="M46 12c5 2 9 7 9 13"/>
         <path d="M51 22l4 3 3-4"/>
       </svg>
-      <span class="orientation-eyebrow">LANDSCAPE RECOMMENDED</span>
-      <h2>横画面でのプレイを推奨しています</h2>
-      <p>端末を横向きにすると、探索画面や文字が大きく表示され、より快適にプレイできます。</p>
+      <span class="orientation-eyebrow">LANDSCAPE MODE</span>
+      <h2>端末を横向きにしてください</h2>
+      <p>このゲームは横画面プレイに最適化されています。端末を横向きにすると、探索画面や文字が大きく見やすく表示されます。</p>
       <button id="orientation-dismiss" type="button">このまま続ける</button>
+    </div>
+  </section>
+
+  <aside id="pwa-update-banner" role="status" aria-live="polite" hidden>
+    <div class="pwa-update-copy">
+      <strong>新しいバージョンが利用可能です</strong>
+      <span>セーブデータを保持したまま最新版に更新できます。</span>
+    </div>
+    <div class="pwa-update-actions">
+      <button id="pwa-update-apply" type="button">今すぐ更新</button>
+      <button id="pwa-update-later" type="button">あとで</button>
+    </div>
+  </aside>
+
+  <section id="pwa-install-modal" role="dialog" aria-modal="true" aria-labelledby="pwa-install-title" hidden>
+    <div class="pwa-install-card">
+      <span class="pwa-install-eyebrow">INSTALL APP / PWA</span>
+      <h2 id="pwa-install-title">アプリとしてインストール</h2>
+      <div id="pwa-install-body"></div>
+      <div class="pwa-install-footer">
+        <button id="pwa-install-close" type="button">閉じる</button>
+      </div>
     </div>
   </section>
 
@@ -356,6 +536,7 @@
     <span id="canvas-ratio" role="status" aria-live="polite"></span>
   </nav>
 
-  <script src="whole-canvas.js?v=9"></script>
+  <script src="./whole-canvas.js?v=10"></script>
+  <script src="./pwa-manager.js?v=1"></script>
 </body>
 </html>

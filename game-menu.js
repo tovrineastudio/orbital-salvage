@@ -45,7 +45,8 @@
   const button = (label,action,disabled=false,klass='') => `<button type="button" data-action="${action}" ${disabled?'disabled':''} class="${klass}">${escape(label)}</button>`;
   const data = () => game().menuSaveData();
   function show(html){body.innerHTML=html;shade.hidden=false;shade.querySelector('.gm-close').onclick=close;body.querySelector('button:not(:disabled)')?.focus();}
-  let fsState = { isFullscreen: false, supported: true, standalone: false };
+  let fsState = { isFullscreen: false, supported: true, standalone: false, hideFullscreenUi: false };
+  let pwaState = { isPwa: false, updateReady: false, offlineReady: false, isOnline: true };
   function syncFsOffset(offset) {
     document.documentElement.style.setProperty('--fs-menu-offset', Math.max(0, Number(offset) || 0) + 'px');
   }
@@ -63,6 +64,11 @@
       (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(() => {});
     }
   }
+  function requestApplyUpdate() {
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'orbital-apply-update' }, location.origin);
+    }
+  }
   window.addEventListener('message', e => {
     if (e.source !== window.parent || e.origin !== location.origin) return;
     if (e.data?.type === 'orbital-fs-state') {
@@ -70,33 +76,76 @@
         isFullscreen: !!e.data.isFullscreen,
         supported: e.data.supported !== false,
         standalone: !!e.data.standalone,
+        hideFullscreenUi: !!e.data.hideFullscreenUi,
       };
       syncFsOffset(e.data.menuOffset);
       if (!shade.hidden && body.querySelector('button[data-action="toggleFullscreen"]')) {
         const fsMenuBtn = body.querySelector('button[data-action="toggleFullscreen"]');
-        if (fsMenuBtn) fsMenuBtn.textContent = fsState.isFullscreen ? '全画面を解除（EXIT FULLSCREEN）' : '全画面表示（FULLSCREEN）';
+        if (fsMenuBtn) {
+          if (fsState.hideFullscreenUi) fsMenuBtn.remove();
+          else fsMenuBtn.textContent = fsState.isFullscreen ? '全画面を解除（EXIT FULLSCREEN）' : '全画面表示（FULLSCREEN）';
+        }
       }
+    }
+    if (e.data?.type === 'orbital-pwa-state') {
+      pwaState = {
+        isPwa: !!e.data.isPwa,
+        updateReady: !!e.data.updateReady,
+        offlineReady: !!e.data.offlineReady,
+        isOnline: e.data.isOnline !== false,
+      };
     }
   });
   if (window.parent !== window) {
-    try { window.parent.postMessage({ type: 'orbital-request-fs-sync' }, location.origin); } catch (_) {}
+    try {
+      window.parent.postMessage({ type: 'orbital-request-fs-sync' }, location.origin);
+      window.parent.postMessage({ type: 'orbital-request-pwa-sync' }, location.origin);
+    } catch (_) {}
   }
   function main(){
     const d=data();
     const fsLabel=fsState.isFullscreen?'全画面を解除（EXIT FULLSCREEN）':'全画面表示（FULLSCREEN）';
-    show(`<h2>ORBITAL SALVAGE</h2>${d.replay?'<p class="gm-note">章の再プレイ中です。本編の記録は保護されています。</p>':''}<div class="gm-actions">
-      ${button('ゲームに戻る','close')}${!fsState.standalone?button(fsLabel,'toggleFullscreen'):''}${button('続きから','continue',!d.hasSave || d.replay)}${button('最初から','new')}
+    show(`<h2>ORBITAL SALVAGE</h2>${d.replay?'<p class="gm-note">章の再プレイ中です。本編の記録は保護されています。</p>':''}${pwaState.updateReady?'<p class="gm-note">新しいバージョンが利用可能です（セーブデータは保持されます）。</p>':''}<div class="gm-actions">
+      ${button('ゲームに戻る','close')}${!fsState.hideFullscreenUi?button(fsLabel,'toggleFullscreen'):''}${pwaState.updateReady?button('新しいバージョンを適用（更新）','confirmUpdate',false,'gm-primary'):''}${button('続きから','continue',!d.hasSave || d.replay)}${button('最初から','new')}
       ${button('章を選ぶ','chapters',!d.hasSave || d.replay)}${button('セーブデータの確認','save')}${button('設定','settings')}
       ${d.replay?button('再プレイを終了して本編へ','exitReplay',false,'gm-primary'):''}
     </div>`);
   }
+  function confirmUpdate(){show(`<h2>最新版へ更新</h2><p>新しいバージョンのゲームデータを適用して再読み込みします。現在のセーブデータと設定はそのまま保持されます。</p><div class="gm-actions">${button('キャンセル','main')}${button('今すぐ更新する','doApplyUpdate',false,'gm-primary')}</div>`);}
   function confirmNew(){show(`<h2>最初から</h2><p>ゲームを最初からやり直しますか？</p><p class="gm-warning">現在の進行状況は失われます。この操作は取り消せません。</p><div class="gm-actions">${button('キャンセル','main')}${button('最初からやり直す','doNew',false,'gm-danger')}</div>`);}
   function confirmReplayExit(){show(`<h2>再プレイを終了</h2><p>再プレイ中の進行状況は破棄され、本編の保存地点に戻ります。</p><div class="gm-actions">${button('キャンセル','main')}${button('本編に戻る','doExitReplay',false,'gm-primary')}</div>`);}
+  function buildSaveBackupJson(){
+    let save=null,settings=null;
+    try{save=JSON.parse(localStorage.getItem('orbital-salvage-save-v1')||'null');}catch(_){}
+    try{settings=JSON.parse(localStorage.getItem('orbital-salvage-settings-v1')||'null');}catch(_){}
+    return JSON.stringify({app:'ORBITAL SALVAGE',formatVersion:1,exportedAt:new Date().toISOString(),save,settings},null,2);
+  }
+  function restoreSaveBackupJson(rawText){
+    let parsed;
+    try{parsed=JSON.parse(String(rawText||'').trim());}catch(_){return {ok:false,error:'JSON形式が正しくありません。'};}
+    if(!parsed||typeof parsed!=='object')return {ok:false,error:'セーブデータの形式が不正です。'};
+    const saveObj=parsed.app==='ORBITAL SALVAGE'?parsed.save:parsed;
+    const settingsObj=parsed.app==='ORBITAL SALVAGE'?parsed.settings:null;
+    if(saveObj!==null&&saveObj!==undefined){
+      if(typeof saveObj!=='object'||saveObj.version!==1)return {ok:false,error:'対応していないセーブデータ形式です。'};
+    }
+    try{
+      if(saveObj)localStorage.setItem('orbital-salvage-save-v1',JSON.stringify(saveObj));
+      if(settingsObj&&typeof settingsObj==='object')localStorage.setItem('orbital-salvage-settings-v1',JSON.stringify(settingsObj));
+      sessionStorage.removeItem('orbital-salvage-replay-active');
+      localStorage.removeItem('orbital-salvage-replay-v1');
+      return {ok:true};
+    }catch(_){return {ok:false,error:'保存領域への書き込みに失敗しました。'};}
+  }
+  function saveBackupView(){
+    const jsonText=buildSaveBackupJson();
+    show(`<h2>セーブの引き継ぎ・バックアップ</h2><p class="gm-note">ブラウザ版とホーム画面アプリ版（iOS Safari 等）の間で進行状況を引き継ぐ場合や、端末移行時のバックアップに使えます。</p><textarea id="gmSaveCode" rows="5" style="width:100%;background:#091722;color:#dceef5;border:1px solid #598299;border-radius:6px;padding:8px;font:12px/1.5 ui-monospace,Consolas,monospace;resize:vertical">${escape(jsonText)}</textarea><div class="gm-actions" style="margin-top:10px">${button('バックアップをコピー','copyBackup',false,'gm-primary')}${button('JSONファイルとして保存','downloadBackup')}${button('貼り付けたデータを読み込む','importBackup')}${button('戻る','save')}</div>`);
+  }
   function saveInfo(){
     const d=data();
     const fmt=d.savedAt?new Date(d.savedAt).toLocaleString('ja-JP'):'旧形式のため記録なし';
     const names=keys=>chapters.filter(([id])=>keys.includes(id)).map(([,label])=>label).join('、')||'なし';
-    show(`<h2>セーブデータ</h2><div class="gm-line">現在の章：${escape(d.chapterName)}</div><div class="gm-line">最終保存：${escape(fmt)}</div><div class="gm-line">到達済み：${escape(names(d.reached))}</div><div class="gm-line">クリア済み：${escape(names(d.completed))}</div><div class="gm-line">自動セーブ：${d.healthy?'有効':'保存に失敗しました'}</div>${d.replay?'<p class="gm-note">再プレイ中。上記は保護された本編の記録です。</p>':''}<div class="gm-actions">${button('戻る','main')}${button('進行データを削除して最初から','new',!d.hasSave,'gm-danger')}</div>`);
+    show(`<h2>セーブデータ</h2><div class="gm-line">現在の章：${escape(d.chapterName)}</div><div class="gm-line">最終保存：${escape(fmt)}</div><div class="gm-line">到達済み：${escape(names(d.reached))}</div><div class="gm-line">クリア済み：${escape(names(d.completed))}</div><div class="gm-line">自動セーブ：${d.healthy?'有効':'保存に失敗しました'}</div>${d.replay?'<p class="gm-note">再プレイ中。上記は保護された本編の記録です。</p>':''}<div class="gm-actions">${button('戻る','main')}${button('セーブの引き継ぎ・バックアップ','saveBackup')}${button('進行データを削除して最初から','new',!d.hasSave,'gm-danger')}</div>`);
   }
   function chaptersView(){
     const d=data();
@@ -131,9 +180,35 @@
     if(!name)return;
     if(name.startsWith('replay:'))return confirmReplay(name.split(':')[1]);
     if(name.startsWith('doReplay:')){if(!game().beginReplay(name.split(':')[1]))toast('再プレイを開始できませんでした。');return;}
-    switch(name){case 'main':main();break;case 'close':close();break;case 'toggleFullscreen':requestToggleFullscreen();break;case 'continue':location.reload();break;case 'new':confirmNew();break;
+    switch(name){case 'main':main();break;case 'close':close();break;case 'toggleFullscreen':requestToggleFullscreen();break;case 'confirmUpdate':confirmUpdate();break;case 'doApplyUpdate':requestApplyUpdate();break;case 'continue':location.reload();break;case 'new':confirmNew();break;
       case 'doNew':if(!game().beginFromStart())toast('初期化できませんでした。保存領域をご確認ください。');break;
-      case 'chapters':chaptersView();break;case 'save':saveInfo();break;case 'settings':settingsView();break;
+      case 'chapters':chaptersView();break;case 'save':saveInfo();break;case 'saveBackup':saveBackupView();break;case 'settings':settingsView();break;
+      case 'copyBackup':{
+        const box=body.querySelector('#gmSaveCode');
+        const text=box?box.value:buildSaveBackupJson();
+        if(navigator.clipboard?.writeText){navigator.clipboard.writeText(text).then(()=>toast('バックアップデータをコピーしました。'),()=>{box?.select();toast('テキストを選択しました。手動でコピーしてください。');});}
+        else{box?.select();toast('テキストを選択しました。手動でコピーしてください。');}
+        break;
+      }
+      case 'downloadBackup':{
+        try{
+          const blob=new Blob([buildSaveBackupJson()],{type:'application/json'});
+          const url=URL.createObjectURL(blob);
+          const a=document.createElement('a');a.href=url;a.download='orbital-salvage-save.json';
+          document.body.append(a);a.click();a.remove();
+          setTimeout(()=>URL.revokeObjectURL(url),1000);
+          toast('バックアップファイルを保存しました。');
+        }catch(_){toast('ファイルの保存に失敗しました。コピー機能をお試しください。');}
+        break;
+      }
+      case 'importBackup':{
+        const box=body.querySelector('#gmSaveCode');
+        const res=restoreSaveBackupJson(box?.value);
+        if(!res.ok){toast(res.error);break;}
+        toast('セーブデータを復元しました。再読み込みします…');
+        setTimeout(()=>location.reload(),600);
+        break;
+      }
       case 'exitReplay':confirmReplayExit();break;case 'doExitReplay':game().exitReplay();break;
     }
   });

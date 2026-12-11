@@ -84,6 +84,35 @@
     return /iP(hone|od|ad)/.test(ua) || (platform === 'MacIntel' && maxTouch > 1);
   }
 
+  function isSmartphoneDevice(win) {
+    const coarse = !!win.matchMedia?.('(pointer:coarse)')?.matches;
+    const ua = win.navigator?.userAgent || '';
+    const shortEdge = Math.min(
+      win.screen?.width || win.innerWidth || 0,
+      win.screen?.height || win.innerHeight || 0
+    );
+    if (/iPhone|iPod|Android.*Mobile|Windows Phone|Mobile Safari/i.test(ua)) return true;
+    return coarse && shortEdge > 0 && shortEdge <= 650;
+  }
+
+  function shouldHideFullscreenUi({ standalone, smartphone, supported }) {
+    // Smartphone PWA: always hide fullscreen toggle (plays fullscreen/standalone by default).
+    // PC Browser, PC PWA (when supported), Smartphone Browser: preserve fullscreen toggle.
+    if (standalone && smartphone) return true;
+    if (standalone && !supported) return true;
+    return false;
+  }
+
+  function tryLockLandscape(win) {
+    try {
+      const orient = win.screen?.orientation;
+      if (orient && typeof orient.lock === 'function') {
+        const res = orient.lock('landscape');
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      }
+    } catch (_) {}
+  }
+
   function mount(win) {
     const doc = win.document;
     const frame = doc.getElementById('game-frame');
@@ -150,8 +179,18 @@
       };
     }
 
+    function currentDisplayFlags() {
+      const standalone = isStandaloneMode(win);
+      const smartphone = isSmartphoneDevice(win);
+      const supported = isFullscreenSupported(doc);
+      const isSmartphonePwa = standalone && smartphone;
+      const hideFullscreenUi = shouldHideFullscreenUi({ standalone, smartphone, supported });
+      return { standalone, smartphone, supported, isSmartphonePwa, hideFullscreenUi };
+    }
+
     function notifyIframe() {
       const fsActive = !!getFullscreenElement(doc);
+      const flags = currentDisplayFlags();
       try {
         frame.contentWindow?.postMessage(
           {
@@ -166,8 +205,11 @@
           {
             type: 'orbital-fs-state',
             isFullscreen: fsActive,
-            supported: isFullscreenSupported(doc),
-            standalone: isStandaloneMode(win),
+            supported: flags.supported,
+            standalone: flags.standalone,
+            smartphone: flags.smartphone,
+            isSmartphonePwa: flags.isSmartphonePwa,
+            hideFullscreenUi: flags.hideFullscreenUi,
             ios: isIosDevice(win),
             menuOffset: lastMenuOffset,
           },
@@ -179,8 +221,10 @@
     function updateFullscreenButtonVisual() {
       if (!fsBtn) return;
       const fsActive = !!getFullscreenElement(doc);
-      const standalone = isStandaloneMode(win);
-      if (!isTitleScreen || (standalone && !isFullscreenSupported(doc))) {
+      const flags = currentDisplayFlags();
+      doc.documentElement.toggleAttribute('data-pwa-mode', flags.standalone);
+      doc.documentElement.toggleAttribute('data-smartphone-pwa', flags.isSmartphonePwa);
+      if (!isTitleScreen || flags.hideFullscreenUi) {
         fsBtn.hidden = true;
         return;
       }
@@ -241,7 +285,7 @@
     function updateOrientationPrompt(vw, vh, coarse) {
       if (!orientPrompt) return;
       const isPortrait = vh > vw * 1.05;
-      const isHandheld = coarse || Math.min(vw, vh) <= 680;
+      const isHandheld = coarse || isSmartphoneDevice(win) || Math.min(vw, vh) <= 680;
       if (!isPortrait) {
         portraitDismissed = false;
         orientPrompt.hidden = true;
@@ -255,6 +299,16 @@
         portraitDismissed = true;
         orientPrompt.hidden = true;
       };
+    }
+
+    // In Smartphone PWA mode, safely request landscape lock where supported (no-op on iOS)
+    if (isStandaloneMode(win) && isSmartphoneDevice(win)) {
+      tryLockLandscape(win);
+      const lockOnce = () => {
+        tryLockLandscape(win);
+        doc.removeEventListener('pointerdown', lockOnce);
+      };
+      doc.addEventListener('pointerdown', lockOnce, { passive: true });
     }
 
     async function toggleFullscreen() {
@@ -502,9 +556,23 @@
       ev => doc.addEventListener(ev, scheduleSettled)
     );
 
+    ['(display-mode: standalone)', '(display-mode: fullscreen)'].forEach(mqStr => {
+      try {
+        win.matchMedia(mqStr).addEventListener?.('change', scheduleSettled);
+      } catch (_) {}
+    });
+
     paint();
     return { paint, toggleFullscreen };
   }
 
-  return { design, eligible: phoneZoomEligible, geometry, mount };
+  return {
+    design,
+    eligible: phoneZoomEligible,
+    geometry,
+    isStandaloneMode,
+    isSmartphoneDevice,
+    shouldHideFullscreenUi,
+    mount,
+  };
 });
