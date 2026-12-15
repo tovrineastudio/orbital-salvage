@@ -1853,7 +1853,7 @@
     chapterFour().hidden = true;
     window.gameBgm?.setScene(null);
     root().hidden = false;
-    root().innerHTML = `<div class="flow-end"><div><span class="flow-kicker">EPILOGUE / 小さな光</span><h1>回収屋エステバン</h1><p>誰かが大切にしていた、小さな物。<br>二人のサルベージは、これからも続いていく。</p><p class="flow-kicker">Tovrinea Studio</p><button class="flow-action" id="flowRestart">最初から</button></div></div>`;
+    root().innerHTML = `<div class="flow-end"><div><span class="flow-kicker">EPILOGUE / 小さな光</span><h1>回収屋エステバン</h1><p>誰かが大切にしていた、小さな物。<br>二人のサルベージは、これからも続いていく。</p><p class="flow-kicker">© 2026 Tovrinea Studio</p><button class="flow-action" id="flowRestart">最初から</button></div></div>`;
     saveProgress('end');
     document.getElementById('flowRestart').onclick = () => window.gameMenu?.openStartConfirm?.();
   }
