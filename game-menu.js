@@ -105,7 +105,7 @@
   function main(){
     const d=data();
     const fsLabel=fsState.isFullscreen?'全画面を解除（EXIT FULLSCREEN）':'全画面表示（FULLSCREEN）';
-    show(`<h2>ORBITAL SALVAGE</h2>${d.replay?'<p class="gm-note">章の再プレイ中です。本編の記録は保護されています。</p>':''}${pwaState.updateReady?'<p class="gm-note">新しいバージョンが利用可能です（セーブデータは保持されます）。</p>':''}<div class="gm-actions">
+    show(`<h2>回収屋エステバン</h2><p class="gm-meta" style="margin:-6px 0 12px">Tovrinea Studio</p>${d.replay?'<p class="gm-note">章の再プレイ中です。本編の記録は保護されています。</p>':''}${pwaState.updateReady?'<p class="gm-note">新しいバージョンが利用可能です（セーブデータは保持されます）。</p>':''}<div class="gm-actions">
       ${button('ゲームに戻る','close')}${!fsState.hideFullscreenUi?button(fsLabel,'toggleFullscreen'):''}${pwaState.updateReady?button('新しいバージョンを適用（更新）','confirmUpdate',false,'gm-primary'):''}${button('続きから','continue',!d.hasSave || d.replay)}${button('最初から','new')}
       ${button('章を選ぶ','chapters',!d.hasSave || d.replay)}${button('セーブデータの確認','save')}${button('設定','settings')}
       ${d.replay?button('再プレイを終了して本編へ','exitReplay',false,'gm-primary'):''}
@@ -118,14 +118,15 @@
     let save=null,settings=null;
     try{save=JSON.parse(localStorage.getItem('orbital-salvage-save-v1')||'null');}catch(_){}
     try{settings=JSON.parse(localStorage.getItem('orbital-salvage-settings-v1')||'null');}catch(_){}
-    return JSON.stringify({app:'ORBITAL SALVAGE',formatVersion:1,exportedAt:new Date().toISOString(),save,settings},null,2);
+    return JSON.stringify({app:'回収屋エステバン',formatVersion:1,exportedAt:new Date().toISOString(),save,settings},null,2);
   }
   function restoreSaveBackupJson(rawText){
     let parsed;
     try{parsed=JSON.parse(String(rawText||'').trim());}catch(_){return {ok:false,error:'JSON形式が正しくありません。'};}
     if(!parsed||typeof parsed!=='object')return {ok:false,error:'セーブデータの形式が不正です。'};
-    const saveObj=parsed.app==='ORBITAL SALVAGE'?parsed.save:parsed;
-    const settingsObj=parsed.app==='ORBITAL SALVAGE'?parsed.settings:null;
+    const isWrapped=parsed.app==='回収屋エステバン'||parsed.app==='ORBITAL SALVAGE';
+    const saveObj=isWrapped?parsed.save:parsed;
+    const settingsObj=isWrapped?parsed.settings:null;
     if(saveObj!==null&&saveObj!==undefined){
       if(typeof saveObj!=='object'||saveObj.version!==1)return {ok:false,error:'対応していないセーブデータ形式です。'};
     }

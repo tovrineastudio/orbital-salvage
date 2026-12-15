@@ -36,8 +36,10 @@ function verifyManifestAndIcons() {
   assert.strictEqual(manifest.id, './');
   assert.strictEqual(manifest.start_url, './index.html');
   assert.strictEqual(manifest.scope, './');
-  assert.strictEqual(manifest.name, 'ORBITAL SALVAGE');
+  assert.strictEqual(manifest.name, '回収屋エステバン');
+  assert.strictEqual(manifest.short_name, '回収屋エステバン');
   assert(manifest.short_name.length <= 12, `short_name exceeds 12 chars: ${manifest.short_name}`);
+  assert(manifest.description.includes('Tovrinea Studio'), 'manifest description must credit Tovrinea Studio');
   assert.strictEqual(manifest.orientation, 'landscape');
   assert(Array.isArray(manifest.icons) && manifest.icons.length >= 3);
 
@@ -232,7 +234,9 @@ async function verifyServiceWorkerLifecycleAndUpdate() {
   online.value = false;
   const rootRes = await sw1.dispatchFetch(scopeUrl);
   assert.strictEqual(rootRes.status, 200, 'Offline scope root must serve cached index.html');
-  assert((await rootRes.text()).includes('ORBITAL SALVAGE'));
+  const rootHtml = await rootRes.text();
+  assert(rootHtml.includes('<title>回収屋エステバン</title>'), 'Offline index.html must contain updated title');
+  assert(rootHtml.includes('Tovrinea Studio'), 'Offline index.html must contain Tovrinea Studio');
 
   const gameQueryRes = await sw1.dispatchFetch(scopeUrl + 'desktop-game.html?ui=115');
   assert.strictEqual(gameQueryRes.status, 200, 'Offline query-string desktop-game.html?ui=115 must hit cache');

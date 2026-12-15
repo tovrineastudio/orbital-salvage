@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "ORBITAL SALVAGE",
-  "short_name": "ORBITAL SLVG",
-  "description": "4章構成の2D探索アドベンチャー『ORBITAL SALVAGE』。",
+  "name": "回収屋エステバン",
+  "short_name": "回収屋エステバン",
+  "description": "4章構成の2D探索アドベンチャー『回収屋エステバン』（制作：Tovrinea Studio）。",
   "lang": "ja",
   "dir": "ltr",
   "start_url": "./index.html",

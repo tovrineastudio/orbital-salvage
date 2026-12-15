@@ -22,5 +22,5 @@ app.get('*', (_req, res) => {
 });
 
 app.listen(port, '0.0.0.0', () => {
-  console.log(`ORBITAL SALVAGE server listening on http://0.0.0.0:${port}`);
+  console.log(`回収屋エステバン server listening on http://0.0.0.0:${port}`);
 });

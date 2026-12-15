@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>ORBITAL SALVAGE｜オービタルサルベージ</title>
-  <meta name="description" content="4章構成の2D探索アドベンチャー『ORBITAL SALVAGE』。" />
+  <title>回収屋エステバン</title>
+  <meta name="author" content="Tovrinea Studio" />
+  <meta name="description" content="4章構成の2D探索アドベンチャー『回収屋エステバン』（制作：Tovrinea Studio）。" />
   <link rel="stylesheet" href="./flow.css?v=94" />
   <style>
     :root{color-scheme:dark;--bg:#070e18;--line:#3b6176;--gold:#e8b66d;--cyan:#88e5e5;--text:#e4edf3;--muted:#9badbd}
@@ -376,10 +377,10 @@
   }
   .orbital-title-logo{
     margin:0;
-    font-family:Georgia,'Times New Roman',serif;
+    font-family:'Hiragino Mincho ProN','Yu Mincho',Georgia,'Times New Roman',serif;
     font-size:60px;
     font-weight:700;
-    letter-spacing:.2em;
+    letter-spacing:.18em;
     line-height:1.15;
     color:#f4e6cf;
     text-shadow:0 5px 28px rgba(0,0,0,.9), 0 0 24px rgba(226,178,112,.25);
@@ -495,7 +496,7 @@
 </head>
 <body>
 <main class="app" id="gameApp" hidden>
-  <header class="top"><div><div class="brand">ORBITAL SALVAGE</div><div class="subtitle"><span id="chapterFourSubtitle"></span></div></div><div class="tools"><button class="btn" id="hintBtn">ヒント</button><button class="btn" id="journalBtn">調査記録</button></div></header>
+  <header class="top"><div><div class="brand">回収屋エステバン</div><div class="subtitle"><span id="chapterFourSubtitle"></span></div></div><div class="tools"><button class="btn" id="hintBtn">ヒント</button><button class="btn" id="journalBtn">調査記録</button></div></header>
   <div class="layout">
     <section class="screenframe" aria-label="探索画面"><div class="location"><span>LOCATION 02 / 都市衛星 居住リング跡</span><strong>探索中 · 船外活動</strong></div><div class="explore-toolbar"><span class="explore-note">ホイール・ピンチで拡大 / 拡大中はドラッグで移動</span><small class="chapter4-scan-mode">TRACE CORRELATION / 痕跡照合</small><button id="resetView" type="button" title="拡大・移動した表示を初期状態に戻す（等倍では無効）">表示を戻す</button><button id="nanaScanner" type="button" aria-pressed="false">スキャン</button><button id="memoryPuzzleButton" class="memory-trigger" type="button">記憶の照合：断片 0/3</button></div><div class="explore-viewport" id="exploreViewport"><div class="scene" id="scene"></div></div>
       <section class="dialogue" aria-live="polite"><div class="portrait" id="speakerIcon">E</div><div><strong id="speaker">エステバン</strong><p id="line">「……居住区の残骸だ。リストの物を探すぞ」</p><button class="dialogue-next" id="dialogueNext" title="次のセリフへ" aria-label="次のセリフへ" hidden>▶</button></div></section>
@@ -508,8 +509,8 @@
   <div class="orbital-title-vignette" aria-hidden="true"></div>
   <div class="orbital-title-card">
     <div class="orbital-title-kicker">ORBITAL EXPLORATION ADVENTURE</div>
-    <h1 class="orbital-title-logo">ORBITAL SALVAGE</h1>
-    <div class="orbital-title-sub">オービタルサルベージ</div>
+    <h1 class="orbital-title-logo">回収屋エステバン</h1>
+    <div class="orbital-title-sub">Tovrinea Studio</div>
     <div class="orbital-title-rule" aria-hidden="true"></div>
     <div class="orbital-title-actions" id="titleActions"></div>
     <button type="button" class="orbital-title-btn install" id="titleInstallBtn" hidden>

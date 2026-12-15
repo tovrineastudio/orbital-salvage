@@ -269,7 +269,7 @@
         installModalBody.innerHTML =
           '<p>Chrome や Microsoft Edge などの対応ブラウザでは、デスクトップアプリとしてインストールできます。</p>' +
           '<ol class="pwa-install-steps">' +
-          '<li>アドレスバー右端の<strong>インストールアイコン</strong>、またはブラウザメニューの<strong>「ORBITAL SALVAGE をインストール」</strong>を選択してください。</li>' +
+          '<li>アドレスバー右端の<strong>インストールアイコン</strong>、またはブラウザメニューの<strong>「回収屋エステバン をインストール」</strong>を選択してください。</li>' +
           '<li>インストール後は独立したウィンドウで起動し、オフラインでもプレイできます。</li>' +
           '</ol>' +
           '<p class="pwa-install-note">※ 埋め込み表示や非対応ブラウザではインストール機能が利用できない場合がありますが、通常どおりブラウザ上でプレイできます。</p>';
@@ -312,7 +312,7 @@
     win.addEventListener('appinstalled', () => {
       deferredPrompt = null;
       broadcastState();
-      showNotice('ORBITAL SALVAGE をアプリとしてインストールしました。', 5000);
+      showNotice('回収屋エステバン をアプリとしてインストールしました。', 5000);
     });
 
     win.addEventListener('online', () => {
