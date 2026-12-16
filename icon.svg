@@ -1,14 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="35%" r="70%">
-      <stop offset="0%" stop-color="#1a3444"/>
-      <stop offset="65%" stop-color="#091520"/>
-      <stop offset="100%" stop-color="#04090f"/>
+    <radialGradient id="space" cx="50%" cy="46%" r="65%">
+      <stop offset="0%" stop-color="#112b3c"/>
+      <stop offset="62%" stop-color="#041524"/>
+      <stop offset="100%" stop-color="#02101e"/>
+    </radialGradient>
+    <linearGradient id="shell" x1="20%" y1="15%" x2="80%" y2="85%">
+      <stop offset="0%" stop-color="#b8b5a6"/>
+      <stop offset="55%" stop-color="#69747c"/>
+      <stop offset="100%" stop-color="#334559"/>
+    </linearGradient>
+    <radialGradient id="visor" cx="72%" cy="34%" r="72%">
+      <stop offset="0%" stop-color="#f2bd6b"/>
+      <stop offset="32%" stop-color="#8b6538"/>
+      <stop offset="68%" stop-color="#0f2836"/>
+      <stop offset="100%" stop-color="#07131e"/>
+    </radialGradient>
+    <radialGradient id="lamp" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff8d6"/>
+      <stop offset="55%" stop-color="#f5b859"/>
+      <stop offset="100%" stop-color="#b96d27"/>
     </radialGradient>
   </defs>
-  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
-  <circle cx="256" cy="256" r="168" fill="none" stroke="#88c5d1" stroke-width="10" stroke-opacity="0.55"/>
-  <ellipse cx="256" cy="256" rx="205" ry="74" transform="rotate(-24 256 256)" fill="none" stroke="#e5b878" stroke-width="12"/>
-  <circle cx="256" cy="256" r="62" fill="#0d2330" stroke="#9ed9e2" stroke-width="10"/>
-  <circle cx="386" cy="196" r="18" fill="#f0c788"/>
+  <rect width="512" height="512" fill="url(#space)"/>
+  <!-- Outer golden orbital ring -->
+  <circle cx="256" cy="256" r="176" fill="none" stroke="#e4b86a" stroke-width="10" stroke-opacity="0.9"/>
+  <!-- Back half of tilted orbital ring -->
+  <ellipse cx="256" cy="264" rx="206" ry="74" transform="rotate(-24 256 264)" fill="none" stroke="#e4b86a" stroke-width="9" stroke-opacity="0.85"/>
+  <!-- EVA Helmet Shell -->
+  <path d="M148 212 C148 134 202 108 272 108 C334 108 372 140 378 206 L382 282 C382 342 344 388 286 392 L240 392 C188 386 154 352 148 294 Z" fill="url(#shell)" stroke="#07131f" stroke-width="14" stroke-linejoin="round"/>
+  <!-- Side slate armor band -->
+  <path d="M150 218 C154 176 178 150 206 156 C224 160 232 184 234 214 L208 242 L152 242 Z" fill="#3a4e64" stroke="#07131f" stroke-width="10"/>
+  <!-- Ear comm pod -->
+  <ellipse cx="162" cy="258" rx="30" ry="44" fill="#8f948e" stroke="#07131f" stroke-width="12"/>
+  <ellipse cx="158" cy="258" rx="15" ry="24" fill="#3d5166" stroke="#07131f" stroke-width="8"/>
+  <!-- Twin amber headlamp module -->
+  <rect x="272" y="138" width="96" height="48" rx="12" fill="#3c5064" stroke="#07131f" stroke-width="10"/>
+  <circle cx="298" cy="162" r="15" fill="url(#lamp)"/>
+  <circle cx="342" cy="162" r="15" fill="url(#lamp)"/>
+  <!-- Curved EVA Glass Visor -->
+  <path d="M214 226 C246 196 318 190 362 204 C376 236 376 296 346 336 C306 364 238 352 204 316 C192 284 196 246 214 226 Z" fill="url(#visor)" stroke="#07131f" stroke-width="12"/>
+  <!-- Cyan telemetry gleam & golden star spark inside visor -->
+  <path d="M218 296 L246 320 M240 302 L264 318" stroke="#69d9df" stroke-width="6" stroke-linecap="round" opacity="0.85"/>
+  <path d="M336 214 Q354 246 342 292" fill="none" stroke="#ffe4a3" stroke-width="6" stroke-linecap="round" opacity="0.85"/>
+  <path d="M256 232 L259 241 L268 244 L259 247 L256 256 L253 247 L244 244 L253 241 Z" fill="#ffe9b5"/>
+  <!-- Foreground arc of tilted golden ring -->
+  <path d="M112 344 A206 74 -24 0 0 444 188" fill="none" stroke="#efc273" stroke-width="10" stroke-linecap="round"/>
+  <!-- Crisp stars -->
+  <circle cx="136" cy="84" r="4" fill="#d6eef5"/>
+  <circle cx="404" cy="108" r="5" fill="#88d7e0"/>
+  <circle cx="192" cy="404" r="4" fill="#d6eef5"/>
 </svg>

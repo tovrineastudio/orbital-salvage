@@ -11,7 +11,10 @@ app.use(express.static(rootDir, {
   extensions: ['html'],
   setHeaders(res, filePath) {
     const base = path.basename(filePath);
-    if (base === 'sw.js' || base === 'manifest.json') {
+    if (base === 'manifest.webmanifest') {
+      res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+    }
+    if (base === 'sw.js' || base === 'manifest.webmanifest' || base === 'manifest.json') {
       res.setHeader('Cache-Control', 'no-cache, must-revalidate');
     }
   },

@@ -2,7 +2,7 @@
   "id": "./",
   "name": "回収屋エステバン",
   "short_name": "回収屋エステバン",
-  "description": "4章構成の2D探索アドベンチャー『回収屋エステバン』（制作：Tovrinea Studio）。",
+  "description": "4章構成の2D探索アドベンチャー『回収屋エステバン』（© 2026 Tovrinea Studio）。",
   "lang": "ja",
   "dir": "ltr",
   "start_url": "./index.html",
@@ -14,8 +14,8 @@
     "minimal-ui"
   ],
   "orientation": "landscape",
-  "background_color": "#050b14",
-  "theme_color": "#050b14",
+  "background_color": "#02101e",
+  "theme_color": "#02101e",
   "categories": [
     "games"
   ],

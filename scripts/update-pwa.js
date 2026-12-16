@@ -26,10 +26,12 @@ const ALLOWED_EXTENSIONS = new Set([
   '.css',
   '.js',
   '.json',
+  '.webmanifest',
   '.webp',
   '.mp3',
   '.png',
   '.svg',
+  '.ico',
 ]);
 
 const EXCLUDED_FILES = new Set([
@@ -73,10 +75,10 @@ function collectAssets(dir, prefix = '') {
 function assetSortOrder(relPath) {
   if (relPath === './index.html') return 0;
   if (relPath === './desktop-game.html') return 1;
-  if (relPath === './manifest.json') return 2;
+  if (relPath === './manifest.webmanifest' || relPath === './manifest.json') return 2;
   const ext = path.extname(relPath).toLowerCase();
   if (ext === '.css' || ext === '.js') return 3;
-  if (ext === '.png' || ext === '.svg') return 4;
+  if (ext === '.png' || ext === '.svg' || ext === '.ico') return 4;
   if (ext === '.webp') return 5;
   if (ext === '.mp3') return 6;
   return 7;

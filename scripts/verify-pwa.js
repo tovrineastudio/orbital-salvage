@@ -32,7 +32,9 @@ function readPngDimensions(filePath) {
 }
 
 function verifyManifestAndIcons() {
-  const manifest = JSON.parse(fs.readFileSync(path.join(rootDir, 'manifest.json'), 'utf8'));
+  const manifest = JSON.parse(fs.readFileSync(path.join(rootDir, 'manifest.webmanifest'), 'utf8'));
+  const legacyManifest = JSON.parse(fs.readFileSync(path.join(rootDir, 'manifest.json'), 'utf8'));
+  assert.deepStrictEqual(manifest, legacyManifest, 'manifest.json must stay in sync with manifest.webmanifest');
   assert.strictEqual(manifest.id, './');
   assert.strictEqual(manifest.start_url, './index.html');
   assert.strictEqual(manifest.scope, './');
@@ -61,13 +63,24 @@ function verifyManifestAndIcons() {
   assert.deepStrictEqual([dMask.width, dMask.height], [512, 512]);
   const dApple = readPngDimensions(path.join(rootDir, 'apple-touch-icon.png'));
   assert.deepStrictEqual([dApple.width, dApple.height], [180, 180]);
+  const dFav32 = readPngDimensions(path.join(rootDir, 'favicon-32x32.png'));
+  assert.deepStrictEqual([dFav32.width, dFav32.height], [32, 32]);
+  const dFav16 = readPngDimensions(path.join(rootDir, 'favicon-16x16.png'));
+  assert.deepStrictEqual([dFav16.width, dFav16.height], [16, 16]);
+  const icoBuf = fs.readFileSync(path.join(rootDir, 'favicon.ico'));
+  assert.strictEqual(icoBuf.readUInt16LE(0), 0, 'favicon.ico reserved header');
+  assert.strictEqual(icoBuf.readUInt16LE(2), 1, 'favicon.ico type must be ICO');
+  assert(icoBuf.readUInt16LE(4) >= 2, 'favicon.ico must contain multiple sizes');
 
   const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   assert(indexHtml.includes('href="./apple-touch-icon.png"'), 'index.html must reference PNG apple-touch-icon');
-  assert(indexHtml.includes('href="./manifest.json"'), 'index.html must reference relative manifest.json');
+  assert(indexHtml.includes('href="./manifest.webmanifest"'), 'index.html must reference relative manifest.webmanifest');
+  assert(indexHtml.includes('href="./favicon.ico"'), 'index.html must reference relative favicon.ico');
+  assert(indexHtml.includes('href="./favicon-32x32.png"'), 'index.html must reference relative favicon-32x32.png');
+  assert(indexHtml.includes('href="./favicon-16x16.png"'), 'index.html must reference relative favicon-16x16.png');
   assert(indexHtml.includes('src="./pwa-manager.js'), 'index.html must load relative pwa-manager.js');
 
-  console.log('[PASS] Manifest & PNG icons verified (192x192, 512x512, maskable 512x512, apple-touch-icon 180x180)');
+  console.log('[PASS] Manifest & icons verified (favicon.ico/16/32/svg, 192x192, 512x512, maskable 512x512, apple-touch-icon 180x180)');
 }
 
 function createSwSandbox(swSource, { scopeUrl, cacheStore, online, localRoot }) {
@@ -335,9 +348,14 @@ function httpGet(urlPath) {
 async function verifyHttpServer() {
   const endpoints = [
     '/',
+    '/manifest.webmanifest',
     '/manifest.json',
     '/sw.js',
     '/pwa-manager.js',
+    '/favicon.ico',
+    '/favicon-32x32.png',
+    '/favicon-16x16.png',
+    '/icon.svg',
     '/pwa-192x192.png',
     '/pwa-512x512.png',
     '/pwa-maskable-512x512.png',
@@ -346,14 +364,21 @@ async function verifyHttpServer() {
   for (const ep of endpoints) {
     const res = await httpGet(ep);
     assert.strictEqual(res.status, 200, `Expected 200 on ${ep}, got ${res.status}`);
-    if (ep === '/sw.js' || ep === '/manifest.json') {
+    assert(res.body.length > 100, `Unexpectedly empty body on ${ep}`);
+    if (ep === '/manifest.webmanifest') {
+      assert(
+        String(res.headers['content-type'] || '').includes('application/manifest+json'),
+        `${ep} should send application/manifest+json, got ${res.headers['content-type']}`
+      );
+    }
+    if (ep === '/sw.js' || ep === '/manifest.webmanifest' || ep === '/manifest.json') {
       assert(
         String(res.headers['cache-control'] || '').includes('no-cache'),
         `${ep} should send Cache-Control: no-cache, got ${res.headers['cache-control']}`
       );
     }
   }
-  console.log('[PASS] Live HTTP server endpoints & no-cache headers verified on http://127.0.0.1:3000');
+  console.log('[PASS] Live HTTP server endpoints & headers verified on http://127.0.0.1:3000');
 }
 
 (async () => {
